@@ -1,0 +1,794 @@
+<title>Kado 12 Januari</title>
+<meta name="claude:search" content="Kejutan ulang tahun romantis berbahasa Indonesia dengan grafis 3D WebGL. Galaksi partikel berputar lalu membentuk hati yang berdetak, hati kaca 3D, hati mini yang mengorbit, kembang api berbentuk hati, musik Happy Birthday, dan surat cinta yang muncul sebagai teks sinematik. Ada hitung mundur menuju 12 Januari.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Jost:wght@400;500&family=Pinyon+Script&display=swap">
+<style>
+  /* Layout: kanvas 3D memenuhi layar. Teks melayang di atas: judul di atas, subtitel di bawah, hati di tengah. */
+  :root {
+    --night: #12050e;
+    --wine: #2b0c1e;
+    --glow: #4a1233;
+    --rose: #f4a7bb;
+    --blush: #f9d3dc;
+    --gold: #e9c88f;
+    --cream: #fbeee6;
+    --ember: #ff5d7a;
+    --line: rgba(233, 200, 143, .35);
+    --f-script: 'Pinyon Script', 'Snell Roundhand', 'Brush Script MT', cursive;
+    --f-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --f-sans: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --gx: max(16px, env(safe-area-inset-left, 0px));
+    --gy: max(16px, env(safe-area-inset-right, 0px));
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--night); height: 100%; }
+  body {
+    margin: 0;
+    height: 100%;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background:
+      radial-gradient(90% 60% at 50% 20%, var(--glow) 0%, transparent 70%),
+      radial-gradient(70% 50% at 50% 100%, var(--wine) 0%, transparent 70%),
+      var(--night);
+    color: var(--cream);
+    font-family: var(--f-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: manipulation; }
+  .scrim {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 46%;
+    z-index: 1; pointer-events: none;
+    background: linear-gradient(to top, rgba(18, 5, 14, .86), rgba(18, 5, 14, 0));
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .scrim.on { opacity: 1; }
+
+  .ov {
+    position: fixed; left: 0; right: 0; z-index: 2;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    pointer-events: none;
+    text-align: center;
+  }
+  .ov button { pointer-events: auto; }
+  .center {
+    top: 0; bottom: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: grid; place-items: center;
+  }
+  .gate-in { display: grid; justify-items: center; gap: 1.1rem; width: min(100%, 34rem); }
+  .center.leave { opacity: 0; transform: scale(1.05); transition: opacity .9s ease, transform .9s ease; }
+  .top { top: calc(env(safe-area-inset-top, 0px) + 3.5vh); display: grid; justify-items: center; gap: .2rem; }
+  .bottom {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4vh);
+    display: grid; justify-items: center; gap: 1rem;
+  }
+
+  .eyebrow { margin: 0; font-size: .76rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+  .script { margin: 0; font-family: var(--f-script); font-size: clamp(1.6rem, 6vw, 2.2rem); color: var(--blush); line-height: 1.2; }
+  .name, .title {
+    margin: 0; font-family: var(--f-script); font-weight: 400; line-height: 1.05; text-wrap: balance;
+    background: linear-gradient(100deg, var(--gold) 0%, var(--cream) 40%, var(--rose) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding: .1em .15em .18em; overflow-wrap: anywhere;
+    filter: drop-shadow(0 4px 24px rgba(255, 93, 122, .35));
+  }
+  .name { font-size: clamp(2.5rem, 11vw, 4.8rem); }
+  .title { font-size: clamp(2.5rem, 11vw, 5rem); }
+
+  .count { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; width: min(100%, 26rem); }
+  .box { border: 1px solid var(--line); background: rgba(18, 5, 14, .45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 14px; padding: .7rem .2rem .6rem; }
+  .box b { display: block; font-family: var(--f-serif); font-weight: 500; font-size: clamp(1.7rem, 8vw, 2.4rem); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--cream); }
+  .box span { font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+  .note { margin: 0; max-width: 28rem; font-family: var(--f-serif); font-style: italic; font-size: 1.15rem; color: var(--blush); opacity: .92; }
+  .hint { margin: 0; font-size: .78rem; letter-spacing: .08em; color: var(--blush); opacity: .7; }
+
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    font-family: var(--f-sans); font-weight: 500; font-size: .92rem; letter-spacing: .14em; text-transform: uppercase;
+    color: #2a0b1c; background: linear-gradient(135deg, var(--gold), var(--rose));
+    padding: .95rem 2.1rem; border-radius: 999px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset, 0 10px 34px rgba(255, 93, 122, .35);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:focus-visible, .mute:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+  .btn.ghost { color: var(--gold); background: rgba(18, 5, 14, .5); box-shadow: 0 0 0 1px var(--line) inset; }
+  .btn.small { padding: .6rem 1.3rem; font-size: .72rem; }
+  .btn.pulse { animation: ring 1.8s ease-out infinite; }
+  @keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgba(255, 93, 122, .6), 0 10px 34px rgba(255, 93, 122, .35); }
+    100% { box-shadow: 0 0 0 26px rgba(255, 93, 122, 0), 0 10px 34px rgba(255, 93, 122, .35); }
+  }
+
+  .line {
+    margin: 0; max-width: 30em;
+    font-family: var(--f-serif); font-style: italic;
+    font-size: clamp(1.35rem, 5vw, 1.9rem); line-height: 1.5; color: var(--cream);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .8);
+    text-wrap: pretty;
+  }
+  .line.script { font-family: var(--f-script); font-style: normal; font-size: clamp(2.2rem, 9vw, 3.4rem); color: var(--gold); }
+  .sign { margin: 0; font-family: var(--f-script); font-size: clamp(1.7rem, 7vw, 2.4rem); color: var(--rose); line-height: 1.3; text-shadow: 0 2px 18px rgba(0,0,0,.8); }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+
+  .rise { animation: rise 1.1s ease both; }
+  .line.gone { animation: out .65s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
+
+  .mute {
+    position: fixed; z-index: 5;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    right: calc(env(safe-area-inset-right, 0px) + 12px);
+    border: 1px solid var(--line); background: rgba(18, 5, 14, .6); color: var(--gold);
+    font-family: var(--f-sans); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase;
+    padding: .55rem .9rem; border-radius: 999px; cursor: pointer;
+  }
+
+  .sheet {
+    position: fixed; inset: 0; z-index: 10; overflow-y: auto;
+    background: rgba(10, 3, 8, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 2rem);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .sheet-in { max-width: 38rem; margin-inline: auto; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
+  .sheet-in .paper { display: grid; gap: 1.1rem; justify-items: center; }
+  .sheet-in .paper p {
+    margin: 0; font-family: var(--f-serif); font-style: italic; font-size: clamp(1.25rem, 4.6vw, 1.5rem);
+    line-height: 1.6; color: var(--cream); text-wrap: pretty;
+  }
+  .sheet-in .paper p.first { font-family: var(--f-script); font-style: normal; font-size: clamp(2rem, 8vw, 2.8rem); color: var(--gold); }
+  .wishes { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .8rem; }
+  .wish { border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1rem; background: rgba(255,255,255,.03); min-width: 0; }
+  .wish h3 { margin: 0 0 .4rem; font-size: .76rem; letter-spacing: .24em; text-transform: uppercase; font-weight: 500; color: var(--gold); }
+  .wish p { margin: 0; font-family: var(--f-serif); font-size: 1.12rem; line-height: 1.45; color: var(--blush); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn.pulse, .rise, .line.gone { animation: none; }
+    .center.leave { transition: none; }
+  }
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="scrim" id="scrim"></div>
+
+<section class="ov center" id="gate">
+  <div class="gate-in">
+    <p class="eyebrow" id="dateLabel"></p>
+    <p class="script">Ada kejutan kecil untukmu,</p>
+    <h1 class="name" id="gateName"></h1>
+    <button class="btn" id="openBtn" type="button">Buka kejutan</button>
+    <p class="hint">Nyalakan suara perangkatmu</p>
+  </div>
+</section>
+
+<header class="ov top" id="hero" hidden>
+  <p class="eyebrow rise" id="stageDate"></p>
+  <h2 class="title rise">Selamat Ulang Tahun</h2>
+  <p class="script rise" id="stageName"></p>
+</header>
+
+<div class="ov bottom" id="bottom">
+  <div id="touchBox" class="rise" hidden>
+    <div style="display:grid;justify-items:center;gap:.8rem">
+      <button class="btn pulse" id="touchBtn" type="button">Sentuh hati ini</button>
+      <p class="hint">atau ketuk di mana saja</p>
+    </div>
+  </div>
+  <p class="line" id="subEl" hidden></p>
+  <button class="btn ghost small" id="skipBtn" type="button" hidden>Lanjut</button>
+  <div id="endBox" hidden style="display:grid;justify-items:center;gap:.9rem">
+    <p class="sign" id="sign"></p>
+    <div class="row">
+      <button class="btn ghost small" id="readBtn" type="button">Baca surat lengkap</button>
+      <button class="btn ghost small" id="replayBtn" type="button">Ulangi kejutan</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Surat lengkap">
+  <div class="sheet-in">
+    <div class="paper" id="paper"></div>
+    <div class="wishes" id="wishes"></div>
+    <p class="sign" id="sign2"></p>
+    <button class="btn ghost small" id="closeBtn" type="button">Tutup</button>
+  </div>
+</div>
+
+<button class="mute" id="muteBtn" type="button" hidden>Suara: nyala</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     UBAH BAGIAN INI SAJA. Tulis namanya, pesanmu, dan doamu.
+     Tulis {nama} di mana pun kamu ingin namanya muncul.
+     ============================================================ */
+  var CONFIG = {
+    name: 'Sisiliana Adinda Putri',
+    from: 'Dari Pacarmu, yang sayang sama kamu.',
+    month: 0,   // 0 = Januari
+    day: 12,    // tanggal ulang tahun
+    letter: [
+      'Selamat ulang tahun, {nama}.',
+      'Terima kasih sudah lahir ke dunia ini. Dari semua kemungkinan yang ada, aku bersyukur bisa bertemu denganmu.',
+      'Kamu membuat hal biasa terasa istimewa. Obrolan malam, tawa kecil, bahkan diam yang nyaman bersamamu.',
+      'Semoga di usia barumu, semua yang kamu doakan pelan-pelan menjadi nyata. Semoga lelah yang kamu simpan sendirian menemukan tempat untuk pulang.',
+      'Kalau boleh aku menitip satu doa: biarkan aku tetap jadi salah satu alasan kamu tersenyum, tahun ini dan tahun-tahun setelahnya.',
+      'Aku sayang kamu. Hari ini, besok, dan seterusnya.'
+    ],
+    wishes: [
+      { t: 'Jaga Kesehatan', d: 'Tubuh yang kuat dimulai dengan tidur yang nyenyak setiap malam.' },
+      { t: 'Jangan Lupa Bahagia', d: 'Banyak hari sederhana yang dapat membuatmu tertawa tanpa alasan.' },
+      { t: 'semoga Mimpimu Terwujud', d: 'Setiap mimpi yang kamu sebut pelan-pelan pasti akan menemukan jalannya.' }
+    ]
+  };
+
+  var calm = false;
+  try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function fill(s) { return String(s).split('{nama}').join(CONFIG.name); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  var timers = [], seq = [];
+  function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+  function laterSeq(fn, ms) { var id = setTimeout(fn, ms); seq.push(id); return id; }
+  function clearSeq() { seq.forEach(clearTimeout); seq = []; }
+
+  /* ---------- Teks dan hitung mundur ---------- */
+  $('gateName').textContent = CONFIG.name;
+  $('stageName').textContent = 'untuk ' + CONFIG.name;
+  $('sign').textContent = fill(CONFIG.from);
+  $('sign2').textContent = fill(CONFIG.from);
+
+  var MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var dateText = CONFIG.day + ' ' + MONTHS[CONFIG.month];
+  $('dateLabel').textContent = dateText;
+  $('stageDate').textContent = dateText;
+
+  /* ---------- Surat lengkap (lembar baca) ---------- */
+  CONFIG.letter.forEach(function (line, i) {
+    var p = document.createElement('p');
+    if (i === 0) p.className = 'first';
+    p.textContent = fill(line);
+    $('paper').appendChild(p);
+  });
+  CONFIG.wishes.forEach(function (w) {
+    var d = document.createElement('div'); d.className = 'wish';
+    var h = document.createElement('h3'); h.textContent = fill(w.t);
+    var p = document.createElement('p'); p.textContent = fill(w.d);
+    d.appendChild(h); d.appendChild(p); $('wishes').appendChild(d);
+  });
+
+  /* ---------- State, tween, input ---------- */
+  var S = { morph: 0, burst: 0, aura: 1, dolly: 0, kick: 0, heartS: 0, appear: 0, glow: 0, beat: 0, beatOrigin: 0, opened: false, ready: false, touched: false };
+  var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  var tweens = [];
+  function easeIO(p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function easeO(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeEl(p) { return p === 0 ? 0 : p === 1 ? 1 : Math.pow(2, -9 * p) * Math.sin((p * 10 - .75) * 2.0943951) + 1; }
+  function tween(dur, fn, delay, ease, done) {
+    var k = calm ? .2 : 1;
+    tweens.push({ d: dur * 1000 * k, w: (delay || 0) * 1000 * k, fn: fn, e: ease || easeIO, done: done, t0: null });
+  }
+  function runTweens(ts) {
+    for (var i = tweens.length - 1; i >= 0; i--) {
+      var tw = tweens[i];
+      if (tw.t0 === null) tw.t0 = ts + tw.w;
+      if (ts < tw.t0) continue;
+      var p = Math.min(1, (ts - tw.t0) / tw.d);
+      tw.fn(tw.e(p));
+      if (p >= 1) { tweens.splice(i, 1); if (tw.done) tw.done(); }
+    }
+  }
+  window.addEventListener('pointermove', function (e) {
+    mouse.tx = (e.clientX / window.innerWidth - .5) * 2;
+    mouse.ty = -(e.clientY / window.innerHeight - .5) * 2;
+  });
+
+  /* ---------- Dunia 3D ---------- */
+  var GL = null;
+  var PAL = ['#f4a7bb', '#e9c88f', '#ff5d7a', '#fbeee6', '#f9d3dc', '#ff8fb1'];
+
+  function heartF(x, y, z) {
+    var a = x * x + 2.25 * y * y + z * z - 1;
+    return a * a * a - x * x * z * z * z - .1125 * y * y * z * z * z;
+  }
+  function heartPoint() {
+    for (var i = 0; i < 300; i++) {
+      var x = (Math.random() * 2 - 1) * 1.3, z = (Math.random() * 2 - 1) * 1.3, y = (Math.random() * 2 - 1) * .75;
+      if (heartF(x, y, z) <= 0) {
+        if (Math.random() < .6) {
+          var lo = 1, hi = 1.7;
+          for (var k = 0; k < 9; k++) {
+            var mid = (lo + hi) / 2;
+            if (heartF(x * mid, y * mid, z * mid) <= 0) lo = mid; else hi = mid;
+          }
+          x *= lo * .99; y *= lo * .99; z *= lo * .99;
+        }
+        return [x, z, y]; /* z adalah sumbu tegak pada rumus ini */
+      }
+    }
+    return [0, 0, 0];
+  }
+  function heartGeo(seg, bevSeg, bt, bs, depth, scale) {
+    var pts = [];
+    for (var i = 0; i < seg; i++) {
+      var t = i / seg * Math.PI * 2;
+      var x = 16 * Math.pow(Math.sin(t), 3);
+      var y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      pts.push(new THREE.Vector2(x * scale, y * scale));
+    }
+    var g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: depth, bevelEnabled: true, bevelThickness: bt, bevelSize: bs, bevelOffset: 0, bevelSegments: bevSeg, curveSegments: 1, steps: 1 });
+    g.center();
+    return g;
+  }
+  function dotTex(inner) {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(inner || .25, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  function makeEnv(renderer) {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    var g = c.getContext('2d'), bg = g.createLinearGradient(0, 0, 0, 512);
+    bg.addColorStop(0, '#4a1638'); bg.addColorStop(.5, '#1a0612'); bg.addColorStop(1, '#2e0b1d');
+    g.fillStyle = bg; g.fillRect(0, 0, 1024, 512);
+    function box(x, y, w, h, col) {
+      var gr = g.createRadialGradient(x, y, 0, x, y, Math.max(w, h));
+      gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(x - w, y - h, w * 2, h * 2);
+    }
+    box(200, 150, 150, 95, 'rgba(255,236,220,1)');
+    box(620, 120, 130, 85, 'rgba(255,150,190,1)');
+    box(910, 210, 110, 75, 'rgba(255,214,138,1)');
+    box(420, 340, 170, 60, 'rgba(255,255,255,.75)');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.encoding = THREE.sRGBEncoding;
+    var pm = new THREE.PMREMGenerator(renderer);
+    var env = pm.fromEquirectangular(tex).texture;
+    tex.dispose(); pm.dispose();
+    return env;
+  }
+
+  var VERT = [
+    'uniform float uTime; uniform float uMorph; uniform float uBeat; uniform float uBurst; uniform float uScale; uniform float uSize; uniform float uPR;',
+    'attribute vec3 aStart; attribute vec3 aEnd; attribute vec3 aColor; attribute float aRand; attribute vec3 aDir;',
+    'varying vec3 vColor;',
+    'void main(){',
+    '  float r = length(aStart.xz);',
+    '  float ang = uTime * (0.10 + 0.9 / (1.5 + r));',
+    '  float c = cos(ang); float s = sin(ang);',
+    '  vec3 st = vec3(aStart.x*c - aStart.z*s, aStart.y, aStart.x*s + aStart.z*c);',
+    '  float m = clamp((uMorph - aRand*0.35)/0.65, 0.0, 1.0);',
+    '  m = m*m*(3.0-2.0*m);',
+    '  vec3 en = aEnd * uScale * (1.0 + uBeat*0.07);',
+    '  en += aDir * sin(uTime*1.6 + aRand*40.0) * 0.03;',
+    '  vec3 p = mix(st, en, m);',
+    '  float sw = sin(m*3.14159);',
+    '  p += vec3(sin(aRand*37.0+uTime*1.1), cos(aRand*23.0+uTime*0.9), sin(aRand*51.0+uTime*0.7)) * sw * 1.4;',
+    '  p += aDir * uBurst * (0.6 + aRand*1.6);',
+    '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+    '  gl_Position = projectionMatrix * mv;',
+    '  float tw = 0.65 + 0.35*sin(uTime*2.0 + aRand*60.0);',
+    '  gl_PointSize = uSize * uPR * (0.5 + aRand*0.9) * tw * (1.0 + uBeat*0.25*m) * (10.0 / -mv.z);',
+    '  vColor = aColor;',
+    '}'
+  ].join('\n');
+  var FRAG = [
+    'varying vec3 vColor;',
+    'void main(){',
+    '  float d = length(gl_PointCoord - 0.5);',
+    '  if (d > 0.5) discard;',
+    '  float a = pow(1.0 - d*2.0, 2.0);',
+    '  gl_FragColor = vec4(vColor * (0.8 + 0.6*a), a * 0.9);',
+    '}'
+  ].join('\n');
+
+  function init3D() {
+    if (!window.THREE) return false;
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) { return false; }
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(50, 1, .1, 200);
+    var root = new THREE.Group();
+    scene.add(root);
+
+    var env = null;
+    try { env = makeEnv(renderer); } catch (e) { env = null; }
+
+    /* Galaksi yang menjadi hati */
+    var small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    var N = small ? 9000 : 15000;
+    var aStart = new Float32Array(N * 3), aEnd = new Float32Array(N * 3), aColor = new Float32Array(N * 3), aRand = new Float32Array(N), aDir = new Float32Array(N * 3);
+    var cA = new THREE.Color('#ff5f8d'), cB = new THREE.Color('#ffd68a'), cC = new THREE.Color('#fff1e6'), tmp = new THREE.Color();
+    for (var i = 0; i < N; i++) {
+      var br = i % 5, r = Math.pow(Math.random(), .65) * 8 + .3;
+      var ang = br / 5 * 6.2832 + r * .55;
+      var sc = Math.pow(Math.random(), 3) * (r * .15 + .3);
+      aStart[i * 3] = Math.cos(ang) * r + (Math.random() - .5) * sc * 2;
+      aStart[i * 3 + 1] = (Math.random() - .5) * .9 * (1.3 - r / 9);
+      aStart[i * 3 + 2] = Math.sin(ang) * r + (Math.random() - .5) * sc * 2;
+      var hp = heartPoint();
+      aEnd[i * 3] = hp[0] * 1.65; aEnd[i * 3 + 1] = hp[1] * 1.65; aEnd[i * 3 + 2] = hp[2] * 1.65;
+      var u = Math.random();
+      if (u < .08) tmp.copy(cC); else tmp.copy(cA).lerp(cB, Math.pow(Math.random(), 2.2));
+      aColor[i * 3] = tmp.r; aColor[i * 3 + 1] = tmp.g; aColor[i * 3 + 2] = tmp.b;
+      aRand[i] = Math.random();
+      var dx = Math.random() * 2 - 1, dy = Math.random() * 2 - 1, dz = Math.random() * 2 - 1, dl = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      aDir[i * 3] = dx / dl; aDir[i * 3 + 1] = dy / dl; aDir[i * 3 + 2] = dz / dl;
+    }
+    var pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(aStart, 3));
+    pg.setAttribute('aStart', new THREE.BufferAttribute(aStart, 3));
+    pg.setAttribute('aEnd', new THREE.BufferAttribute(aEnd, 3));
+    pg.setAttribute('aColor', new THREE.BufferAttribute(aColor, 3));
+    pg.setAttribute('aRand', new THREE.BufferAttribute(aRand, 1));
+    pg.setAttribute('aDir', new THREE.BufferAttribute(aDir, 3));
+    var pm = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uMorph: { value: 0 }, uBeat: { value: 0 }, uBurst: { value: 0 }, uScale: { value: 1 }, uSize: { value: 5 }, uPR: { value: 1 } },
+      vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    var points = new THREE.Points(pg, pm);
+    points.frustumCulled = false;
+    root.add(points);
+
+    /* Bintang jauh */
+    var SN = 1600, sPos = new Float32Array(SN * 3);
+    for (var s = 0; s < SN; s++) {
+      var rr = 30 + Math.random() * 40, th = Math.random() * 6.2832, ph = Math.acos(2 * Math.random() - 1);
+      sPos[s * 3] = rr * Math.sin(ph) * Math.cos(th); sPos[s * 3 + 1] = rr * Math.sin(ph) * Math.sin(th); sPos[s * 3 + 2] = rr * Math.cos(ph);
+    }
+    var sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    var stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: .5, color: 0xfbeee6, map: dotTex(.2), transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+    scene.add(stars);
+
+    /* Cahaya */
+    scene.add(new THREE.AmbientLight(0xffc9d8, .35));
+    var l1 = new THREE.PointLight(0xff5d7a, 2.2, 40); l1.position.set(-4, 3, 6); scene.add(l1);
+    var l2 = new THREE.PointLight(0xffd68a, 1.6, 40); l2.position.set(5, -2, 5); scene.add(l2);
+    var l3 = new THREE.DirectionalLight(0xffffff, .8); l3.position.set(2, 4, 6); scene.add(l3);
+
+    /* Hati kaca 3D */
+    var heart = new THREE.Mesh(
+      heartGeo(220, 14, .32, .14, .5, .1),
+      new THREE.MeshPhysicalMaterial({ color: 0xd81f4f, roughness: .16, metalness: .15, clearcoat: 1, clearcoatRoughness: .06, emissive: 0x3a0614, envMap: env, envMapIntensity: 1.7 })
+    );
+    heart.visible = false; heart.scale.setScalar(.001);
+    root.add(heart);
+
+    /* Cahaya lembut di belakang hati */
+    var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex(.05), color: 0xff4f7e, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.set(0, 0, -1.4); glow.scale.setScalar(9);
+    root.add(glow);
+
+    /* Hati mini yang mengorbit */
+    var MN = small ? 34 : 52;
+    var miniGeo = heartGeo(60, 4, .3, .12, .4, .1);
+    var mini = new THREE.InstancedMesh(miniGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3, metalness: .3, envMap: env, envMapIntensity: 1.3, emissive: 0x220510 }), MN);
+    mini.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mini.frustumCulled = false; mini.visible = false;
+    var mdata = [], mcols = ['#ff5d7a', '#ffd68a', '#f9d3dc', '#ff8fb1', '#fff1e6'];
+    for (var m = 0; m < MN; m++) {
+      mdata.push({ r: 3 + Math.random() * 3.6, sp: (.14 + Math.random() * .3) * (Math.random() < .5 ? 1 : -1), ph: Math.random() * 6.28, ya: .6 + Math.random() * 1.9, sz: .12 + Math.random() * .17, d: Math.random() * .6 });
+      mini.setColorAt(m, new THREE.Color(pick(mcols)));
+    }
+    root.add(mini);
+
+    /* Percikan kembang api */
+    var MS = 3200;
+    var sp = { pos: new Float32Array(MS * 3), col: new Float32Array(MS * 3), vel: new Float32Array(MS * 3), base: new Float32Array(MS * 3), life: new Float32Array(MS), idx: 0, on: false };
+    var spg = new THREE.BufferGeometry();
+    spg.setAttribute('position', new THREE.BufferAttribute(sp.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    spg.setAttribute('color', new THREE.BufferAttribute(sp.col, 3).setUsage(THREE.DynamicDrawUsage));
+    var spp = new THREE.Points(spg, new THREE.PointsMaterial({ size: .22, map: dotTex(.3), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    spp.frustumCulled = false;
+    scene.add(spp);
+
+    GL = { renderer: renderer, scene: scene, camera: camera, root: root, points: points, stars: stars, l1: l1, heart: heart, glow: glow, mini: mini, mdata: mdata, sp: sp, spg: spg, zBase: 8, dummy: new THREE.Object3D() };
+    onResize();
+    window.addEventListener('resize', onResize);
+    requestAnimationFrame(loop);
+    return true;
+  }
+
+  function onResize() {
+    if (!GL) return;
+    var w = window.innerWidth, h = window.innerHeight, a = w / h;
+    GL.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    GL.renderer.setSize(w, h, false);
+    GL.camera.aspect = a; GL.camera.updateProjectionMatrix();
+    GL.zBase = a < .7 ? 10.5 : (a < 1 ? 9 : 7.4);
+    GL.root.position.y = a < .7 ? .95 : (a < 1 ? .7 : .35);
+    GL.points.material.uniforms.uPR.value = GL.renderer.getPixelRatio();
+  }
+
+  function spark(x, y, z, hex, kind, count) {
+    if (!GL || calm) return;
+    var sp = GL.sp, c = new THREE.Color(hex);
+    for (var k = 0; k < count; k++) {
+      var i = sp.idx; sp.idx = (sp.idx + 1) % sp.life.length;
+      sp.pos[i * 3] = x; sp.pos[i * 3 + 1] = y; sp.pos[i * 3 + 2] = z;
+      var vx, vy, vz;
+      if (kind === 'heart') {
+        var t = Math.random() * 6.2832;
+        vx = 16 * Math.pow(Math.sin(t), 3) / 16 * 3.4;
+        vy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 * 3.4;
+        vz = (Math.random() - .5) * .8;
+        vx += (Math.random() - .5) * .2; vy += (Math.random() - .5) * .2;
+      } else {
+        var a = Math.random() * 6.2832, b = Math.acos(2 * Math.random() - 1), v = 1.6 + Math.random() * 3.4;
+        vx = Math.sin(b) * Math.cos(a) * v; vy = Math.sin(b) * Math.sin(a) * v; vz = Math.cos(b) * v;
+      }
+      sp.vel[i * 3] = vx; sp.vel[i * 3 + 1] = vy; sp.vel[i * 3 + 2] = vz;
+      sp.base[i * 3] = c.r; sp.base[i * 3 + 1] = c.g; sp.base[i * 3 + 2] = c.b;
+      sp.life[i] = 1;
+    }
+    sp.on = true;
+  }
+  function randomBurst() {
+    spark((Math.random() - .5) * 12, -1 + Math.random() * 6, -6 + Math.random() * 6, pick(PAL), Math.random() < .5 ? 'heart' : 'sphere', 170);
+  }
+
+  var lastT = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    var t = ts / 1000, dt = Math.min(.05, lastT ? t - lastT : .016);
+    lastT = t;
+    runTweens(ts);
+    var tt = calm ? t * .25 : t;
+
+    var ph = (((t - S.beatOrigin) % 1.2) + 1.2) % 1.2 / 1.2;
+    var b = Math.exp(-Math.pow((ph - .05) / .07, 2)) + .6 * Math.exp(-Math.pow((ph - .25) / .08, 2));
+    if (calm) b *= .3;
+    S.beat = b;
+
+    mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
+    var cam = GL.camera, root = GL.root;
+    var z = GL.zBase * (1.85 - .85 * S.dolly) - S.kick * .7;
+    cam.position.set(Math.sin(tt * .2) * .5 + mouse.x * .9, Math.cos(tt * .17) * .3 + mouse.y * .5, z);
+    cam.lookAt(0, root.position.y * .5, 0);
+    root.rotation.x = (1 - S.morph) * .55;
+
+    var u = GL.points.material.uniforms;
+    u.uTime.value = tt; u.uMorph.value = S.morph; u.uBeat.value = b; u.uBurst.value = S.burst; u.uScale.value = S.aura;
+
+    var heart = GL.heart;
+    if (heart.visible) {
+      heart.scale.setScalar(Math.max(.001, S.heartS * (1 + .08 * b)));
+      heart.rotation.y = Math.sin(tt * .5) * .6;
+      heart.rotation.x = Math.sin(tt * .4) * .08;
+    }
+    GL.glow.material.opacity = (S.morph * .22 + S.glow * .6) * (.7 + .4 * b);
+    GL.glow.scale.setScalar(9 + b * .8);
+    GL.l1.intensity = 2.2 + b * 1.2;
+
+    var mini = GL.mini;
+    if (S.appear > .001) {
+      mini.visible = true;
+      var d = GL.dummy;
+      for (var i = 0; i < GL.mdata.length; i++) {
+        var m = GL.mdata[i], a = m.ph + tt * m.sp, k = Math.max(0, Math.min(1, (S.appear - m.d) / .4));
+        d.position.set(Math.cos(a) * m.r, Math.sin(tt * .7 + m.ph * 3) * m.ya, Math.sin(a) * m.r * .9 - 1);
+        d.rotation.set(tt * .6 + m.ph, tt * .9 + m.ph, 0);
+        d.scale.setScalar(m.sz * k * (1 + .12 * b));
+        d.updateMatrix();
+        mini.setMatrixAt(i, d.matrix);
+      }
+      mini.instanceMatrix.needsUpdate = true;
+      if (mini.instanceColor) mini.instanceColor.needsUpdate = true;
+    } else { mini.visible = false; }
+
+    var sp = GL.sp;
+    if (sp.on) {
+      var alive = 0;
+      for (var j = 0; j < sp.life.length; j++) {
+        var L = sp.life[j];
+        if (L <= 0) continue;
+        alive++;
+        sp.vel[j * 3] *= (1 - .6 * dt); sp.vel[j * 3 + 1] = sp.vel[j * 3 + 1] * (1 - .6 * dt) - 1.5 * dt; sp.vel[j * 3 + 2] *= (1 - .6 * dt);
+        sp.pos[j * 3] += sp.vel[j * 3] * dt; sp.pos[j * 3 + 1] += sp.vel[j * 3 + 1] * dt; sp.pos[j * 3 + 2] += sp.vel[j * 3 + 2] * dt;
+        L -= dt * .55; sp.life[j] = L;
+        var f = L > 0 ? Math.pow(L, 1.3) : 0;
+        sp.col[j * 3] = sp.base[j * 3] * f; sp.col[j * 3 + 1] = sp.base[j * 3 + 1] * f; sp.col[j * 3 + 2] = sp.base[j * 3 + 2] * f;
+      }
+      GL.spg.attributes.position.needsUpdate = true;
+      GL.spg.attributes.color.needsUpdate = true;
+      if (!alive) sp.on = false;
+    }
+
+    GL.stars.rotation.y = tt * .01;
+    GL.renderer.render(GL.scene, cam);
+  }
+
+  /* ---------- Musik kotak musik + detak jantung ---------- */
+  var actx = null, master = null, muted = false, hbTimer = null;
+  function ensureAudio() {
+    try {
+      if (!actx) {
+        var A = window.AudioContext || window.webkitAudioContext;
+        if (A) { actx = new A(); master = actx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(actx.destination); }
+      }
+      if (actx && actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+  }
+  function playTune() {
+    if (!actx || !master) return;
+    var G4 = 392, A4 = 440, B4 = 493.88, C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99;
+    var seqN = [
+      [G4, .75], [G4, .25], [A4, 1], [G4, 1], [C5, 1], [B4, 2],
+      [G4, .75], [G4, .25], [A4, 1], [G4, 1], [D5, 1], [C5, 2],
+      [G4, .75], [G4, .25], [G5, 1], [E5, 1], [C5, 1], [B4, 1], [A4, 2],
+      [F5, .75], [F5, .25], [E5, 1], [C5, 1], [D5, 1], [C5, 2]
+    ];
+    var beat = .46, t = actx.currentTime + .15;
+    try {
+      seqN.forEach(function (n) {
+        [[1, .26, 'triangle'], [2, .06, 'sine']].forEach(function (v) {
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = v[2]; o.frequency.value = n[0] * v[0];
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(v[1], t + .012);
+          g.gain.exponentialRampToValueAtTime(.001, t + Math.max(.5, n[1] * beat * 1.9));
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + Math.max(.6, n[1] * beat * 2));
+        });
+        t += n[1] * beat;
+      });
+    } catch (e) {}
+  }
+  function thump() {
+    if (!actx || !master || muted) return;
+    var t = actx.currentTime;
+    [[0, .3, 70], [.24, .2, 58]].forEach(function (n) {
+      try {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(n[2], t + n[0]);
+        o.frequency.exponentialRampToValueAtTime(38, t + n[0] + .16);
+        g.gain.setValueAtTime(0, t + n[0]);
+        g.gain.linearRampToValueAtTime(n[1], t + n[0] + .015);
+        g.gain.exponentialRampToValueAtTime(.001, t + n[0] + .22);
+        o.connect(g); g.connect(master);
+        o.start(t + n[0]); o.stop(t + n[0] + .25);
+      } catch (e) {}
+    });
+  }
+  function startHeartbeat() {
+    if (hbTimer) return;
+    S.beatOrigin = performance.now() / 1000;
+    thump();
+    hbTimer = setInterval(thump, 1200);
+  }
+  $('muteBtn').addEventListener('click', function () {
+    muted = !muted;
+    if (master) master.gain.value = muted ? 0 : 1;
+    this.textContent = muted ? 'Suara: mati' : 'Suara: nyala';
+  });
+
+  /* ---------- Alur pengalaman ---------- */
+  var subEl = $('subEl'), li = -1;
+
+  $('openBtn').addEventListener('click', function () {
+    if (S.opened) return;
+    S.opened = true;
+    ensureAudio();
+    $('gate').classList.add('leave');
+    later(function () { $('gate').hidden = true; }, calm ? 50 : 950);
+    $('muteBtn').hidden = false;
+    tween(5.5, function (p) { S.morph = p; }, .3);
+    tween(6, function (p) { S.dolly = p; }, 0);
+    later(function () { $('hero').hidden = false; }, calm ? 0 : 3200);
+    later(startHeartbeat, calm ? 0 : 3000);
+    later(function () { $('touchBox').hidden = false; S.ready = true; }, calm ? 300 : 5600);
+  });
+
+  function setSub(text, script) {
+    subEl.hidden = false;
+    subEl.className = 'line' + (script ? ' script' : '');
+    subEl.textContent = text;
+    void subEl.offsetWidth;
+    subEl.classList.add('rise');
+  }
+  function runLetter(i) {
+    clearSeq();
+    li = i;
+    if (i >= CONFIG.letter.length) { endScreen(); return; }
+    var line = fill(CONFIG.letter[i]);
+    $('scrim').classList.add('on');
+    setSub(line, i === 0);
+    var dur = calm ? 1800 : 2600 + line.length * 55;
+    if (i === CONFIG.letter.length - 1) { laterSeq(endScreen, Math.min(dur, 4200)); return; }
+    laterSeq(function () {
+      subEl.classList.add('gone');
+      laterSeq(function () { runLetter(i + 1); }, 650);
+    }, dur);
+  }
+  function endScreen() {
+    clearSeq();
+    $('skipBtn').hidden = true;
+    var e = $('endBox');
+    e.hidden = false; e.classList.remove('rise'); void e.offsetWidth; e.classList.add('rise');
+  }
+  $('skipBtn').addEventListener('click', function () { if (li < CONFIG.letter.length - 1) runLetter(li + 1); else endScreen(); });
+
+  function touch() {
+    if (!S.ready || S.touched) return;
+    S.touched = true;
+    ensureAudio(); playTune(); startHeartbeat();
+    $('touchBox').hidden = true;
+    if (GL) {
+      tween(.7, function (p) { S.burst = p * 5; }, 0, easeO);
+      tween(2.6, function (p) { S.burst = 5 * (1 - p); }, .7);
+      tween(2.5, function (p) { S.aura = 1 + .22 * p; }, .6);
+      tween(.25, function (p) { S.kick = p; }, 0, easeO);
+      tween(.9, function (p) { S.kick = 1 - p; }, .25);
+      later(function () { GL.heart.visible = true; }, calm ? 0 : 500);
+      tween(1.8, function (p) { S.heartS = easeEl(p); }, .5, function (p) { return p; });
+      tween(2, function (p) { S.glow = p; }, .4);
+      tween(3, function (p) { S.appear = p; }, 1.2);
+      if (!calm) {
+        for (var i = 0; i < 8; i++) later(randomBurst, 300 + i * 520);
+        for (var j = 0; j < 4; j++) later(randomBurst, 5200 + j * 900);
+      }
+    }
+    later(function () { $('skipBtn').hidden = false; runLetter(0); }, calm ? 300 : 3600);
+  }
+  $('touchBtn').addEventListener('click', touch);
+  $('gl').addEventListener('pointerup', function (e) {
+    if (!S.opened) return;
+    if (!S.touched) { touch(); return; }
+    if (!GL || calm) return;
+    var v = new THREE.Vector3(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight * 2 - 1), .5).unproject(GL.camera);
+    var dir = v.sub(GL.camera.position).normalize();
+    var dist = -GL.camera.position.z / dir.z;
+    spark(GL.camera.position.x + dir.x * dist, GL.camera.position.y + dir.y * dist, 0, pick(PAL), Math.random() < .5 ? 'heart' : 'sphere', 60);
+  });
+
+  function openSheet() { $('sheet').hidden = false; $('sheet').scrollTop = 0; }
+  function closeSheet() { $('sheet').hidden = true; }
+  $('readBtn').addEventListener('click', openSheet);
+  $('closeBtn').addEventListener('click', closeSheet);
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  $('replayBtn').addEventListener('click', function () {
+    timers.forEach(clearTimeout); timers = [];
+    clearSeq(); tweens.length = 0;
+    S.touched = false; S.ready = true;
+    S.burst = 0; S.aura = 1; S.kick = 0; S.heartS = 0; S.appear = 0; S.glow = 0;
+    if (GL) { GL.heart.visible = false; GL.sp.life.fill(0); GL.sp.on = false; }
+    subEl.hidden = true; $('endBox').hidden = true; $('skipBtn').hidden = true;
+    $('scrim').classList.remove('on');
+    var tb = $('touchBox'); tb.hidden = false; tb.classList.remove('rise'); void tb.offsetWidth; tb.classList.add('rise');
+  });
+
+  if (!init3D()) {
+    /* Tanpa WebGL, teks dan suara tetap berjalan. */
+    GL = null;
+  }
+})();
+</script>
